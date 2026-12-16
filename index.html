@@ -7,6 +7,15 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Школьное ДЗ">
   <meta name="theme-color" content="#6366f1">
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Школьное ДЗ">
+  <meta name="theme-color" content="#6366f1">
   <title>Школьное ДЗ</title>
   <style>
     :root {
@@ -959,9 +968,10 @@
       document.getElementById('share-modal-body').innerHTML=`
         <div class="card" style="text-align:center;margin-bottom:14px"><div style="font-size:13px;color:var(--muted)">Отправится ДЗ на</div><div style="font-size:20px;font-weight:800;margin:4px 0">${fmtShort(nd)}</div><div style="font-size:14px">${n?('Предметов с ДЗ: '+n):'ДЗ на эту дату ещё нет'}</div></div>
         ${ph.length?`<div class="photo-grid" style="margin:0 0 14px">${ph.map(u=>`<div class="photo-item"><img src="${u}" alt="фото" onclick="openLb(this.src)"></div>`).join('')}</div><p style="font-size:12px;color:var(--muted);margin:-6px 0 14px;text-align:center">Нажми на фото, чтобы открыть и приблизить</p>`:''}
-        <p style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px">Это страница только для просмотра: текст и фото, которые можно открыть на весь экран. Менять там ничего нельзя.</p>
-        <button class="btn btn-primary" style="width:100%;margin-bottom:10px" onclick="shareViewer()">📤 Отправить (WhatsApp, Telegram…)</button>
-        <button class="btn btn-secondary" style="width:100%" onclick="shareViewer(true)">Скачать файл</button>`;
+        <p style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px">«Фото и текст» уйдут обычным сообщением (Одноклассники, WhatsApp, Telegram…): фото открываются и приближаются прямо в мессенджере. Страница-файл — запасной вариант, её открывают в браузере.</p>
+        <button class="btn btn-primary" style="width:100%;margin-bottom:10px" onclick="shareMsg()">📤 Отправить фото и текст</button>
+        <button class="btn btn-secondary" style="width:100%;margin-bottom:8px" onclick="shareViewer()">Отправить страницей-файлом</button>
+        <button class="btn btn-ghost" style="width:100%" onclick="shareViewer(true)">Скачать файл</button>`;
       document.getElementById('share-modal').classList.add('show');
     }
 
@@ -969,6 +979,18 @@
       document.getElementById('share-modal').classList.remove('show');
     }
 
+    function dataToFile(u,n){var a=u.split(','),m=a[0].match(/:(.*?);/)[1],b=atob(a[1]),l=b.length,arr=new Uint8Array(l);while(l--)arr[l]=b.charCodeAt(l);return new File([arr],n,{type:m});}
+    async function shareMsg(){
+      const nd=nextSchoolDate(),day=state.homework[nd]||{},keys=Object.keys(day).filter(k=>hwHas(day[k]));
+      if(!keys.length){toast('На '+fmtShort(nd)+' ДЗ ещё нет');return;}
+      const text='ДЗ на '+fmtShort(nd)+'\n\n'+keys.map(k=>k+': '+(day[k].text||'(фото)')).join('\n\n');
+      const files=[];keys.forEach(k=>(day[k].photos||[]).forEach(u=>files.push(dataToFile(u,'DZ-'+(files.length+1)+'.jpg'))));
+      try{
+        if(files.length&&navigator.canShare&&navigator.canShare({files})){await navigator.share({title:'ДЗ на '+fmtShort(nd),text,files});closeShareModal();return;}
+        if(navigator.share){await navigator.share({title:'ДЗ на '+fmtShort(nd),text});closeShareModal();return;}
+      }catch(e){if(e.name==='AbortError')return;}
+      try{await navigator.clipboard.writeText(text);toast('Текст скопирован. Фото отправь из галереи');}catch(e){toast('Не удалось открыть отправку');}
+    }
     async function shareViewer(dl){
       const nd=nextSchoolDate(),day=state.homework[nd]||{};
       if(!Object.values(day).some(hwHas)){toast('На '+fmtShort(nd)+' ДЗ ещё нет');return;}
