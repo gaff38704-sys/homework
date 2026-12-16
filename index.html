@@ -453,10 +453,9 @@
     .muted-card{color:var(--muted);text-align:center}
     .modal{border-radius:28px 28px 0 0}
 
-    .lb{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.94);display:none;overflow:auto;-webkit-overflow-scrolling:touch}
+    .lb{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.95);display:none;overflow:hidden;touch-action:none}
     .lb.show{display:block}
-    .lb img{display:block;width:100%;height:100%;object-fit:contain;margin:0 auto;cursor:zoom-in}
-    .lb.zoom img{width:250%;height:auto;max-width:none;object-fit:initial;cursor:zoom-out}
+    .lb img{display:block;width:100%;height:100%;object-fit:contain;transform-origin:center;touch-action:none;user-select:none;-webkit-user-select:none}
     .lb-x{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;font-size:22px;z-index:1000}
     .lb-h{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:rgba(255,255,255,.65);font-size:12px;pointer-events:none}
   </style>
@@ -516,7 +515,7 @@
     </div>
   </div>
 
-  <div class="lb" id="lb" onclick="closeLb()"><button class="lb-x" onclick="closeLb()">✕</button><img alt="" onclick="zoomLb(event)"><div class="lb-h">Нажми на фото — приблизить, ✕ — закрыть</div></div>
+  <div class="lb" id="lb" onclick="if(event.target===this)closeLb()"><button class="lb-x" onclick="closeLb()">✕</button><img alt=""><div class="lb-h">Два пальца или двойное нажатие — приблизить · ✕ — закрыть</div></div>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -956,9 +955,10 @@
       const d=new Date(t);d.setDate(t.getDate()+1);return formatDate(d);
     }
     function openShareModal(){
-      const nd=nextSchoolDate(),n=Object.values(state.homework[nd]||{}).filter(hwHas).length;
+      const nd=nextSchoolDate(),n=Object.values(state.homework[nd]||{}).filter(hwHas).length,ph=[].concat(...Object.values(state.homework[nd]||{}).map(h=>h.photos||[]));
       document.getElementById('share-modal-body').innerHTML=`
         <div class="card" style="text-align:center;margin-bottom:14px"><div style="font-size:13px;color:var(--muted)">Отправится ДЗ на</div><div style="font-size:20px;font-weight:800;margin:4px 0">${fmtShort(nd)}</div><div style="font-size:14px">${n?('Предметов с ДЗ: '+n):'ДЗ на эту дату ещё нет'}</div></div>
+        ${ph.length?`<div class="photo-grid" style="margin:0 0 14px">${ph.map(u=>`<div class="photo-item"><img src="${u}" alt="фото" onclick="openLb(this.src)"></div>`).join('')}</div><p style="font-size:12px;color:var(--muted);margin:-6px 0 14px;text-align:center">Нажми на фото, чтобы открыть и приблизить</p>`:''}
         <p style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px">Это страница только для просмотра: текст и фото, которые можно открыть на весь экран. Менять там ничего нельзя.</p>
         <button class="btn btn-primary" style="width:100%;margin-bottom:10px" onclick="shareViewer()">📤 Отправить (WhatsApp, Telegram…)</button>
         <button class="btn btn-secondary" style="width:100%" onclick="shareViewer(true)">Скачать файл</button>`;
@@ -1065,7 +1065,7 @@
     .card { background:var(--card); border-radius:var(--radius); padding:14px; border:1px solid var(--border); box-shadow:0 1px 3px rgba(0,0,0,0.06); }
     .photo-full { width:100%; border-radius:12px; margin-top:8px; max-height:420px; object-fit:contain; background:#f1f5f9; }
     .empty-state { text-align:center; padding:50px 20px; color:var(--muted); }
-    .photo-full{cursor:zoom-in}    .lb{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.94);display:none;overflow:auto;-webkit-overflow-scrolling:touch}    .lb.show{display:block}    .lb img{display:block;width:100%;height:100%;object-fit:contain;margin:0 auto;cursor:zoom-in}    .lb.zoom img{width:250%;height:auto;max-width:none;object-fit:initial;cursor:zoom-out}    .lb-x{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;font-size:22px;z-index:1000}    .lb-h{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:rgba(255,255,255,.65);font-size:12px;pointer-events:none}
+    .photo-full{cursor:zoom-in}    .lb{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.95);display:none;overflow:hidden;touch-action:none}    .lb.show{display:block}    .lb img{display:block;width:100%;height:100%;object-fit:contain;transform-origin:center;touch-action:none;user-select:none;-webkit-user-select:none}    .lb-x{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;font-size:22px;z-index:1000}    .lb-h{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:rgba(255,255,255,.65);font-size:12px;pointer-events:none}
     .photo-full.big{position:fixed;inset:0;z-index:99;width:100%;height:100%;max-height:none;margin:0;border-radius:0;background:#000}
     .empty-state .icon { font-size:48px; margin-bottom:12px; }
     h1 { font-size:20px; margin-bottom:4px; }
@@ -1077,10 +1077,29 @@
   <h1>Школьное ДЗ</h1>
   <div class="sub">Обновлено: ${new Date().toLocaleString('ru-RU')}</div>
   ${content}
-  <div class="lb" id="lb" onclick="closeLb()"><button class="lb-x" onclick="closeLb()">✕</button><img alt="" onclick="zoomLb(event)"><div class="lb-h">Нажми на фото — приблизить, ✕ — закрыть</div></div>
-  <script>function openLb(u){var l=document.getElementById('lb');l.querySelector('img').src=u;l.classList.remove('zoom');l.scrollTo(0,0);l.classList.add('show');}
+  <div class="lb" id="lb" onclick="if(event.target===this)closeLb()"><button class="lb-x" onclick="closeLb()">✕</button><img alt=""><div class="lb-h">Два пальца или двойное нажатие — приблизить · ✕ — закрыть</div></div>
+  <script>var Z={s:1,x:0,y:0,d:0,b:1,sx:0,sy:0,lt:0};
+    function lbApply(){var i=document.querySelector('#lb img');i.style.transform='translate('+Z.x+'px,'+Z.y+'px) scale('+Z.s+')';}
+    function lbSet(s){Z.s=Math.min(6,Math.max(1,s));if(Z.s===1){Z.x=0;Z.y=0;}lbApply();}
+    function openLb(u){var l=document.getElementById('lb');l.querySelector('img').src=u;Z.x=0;Z.y=0;lbSet(1);l.classList.add('show');}
     function closeLb(){document.getElementById('lb').classList.remove('show');}
-    function zoomLb(e){e.stopPropagation();document.getElementById('lb').classList.toggle('zoom');}
+    function lbInit(){
+      var l=document.getElementById('lb'),i=l.querySelector('img');
+      function dist(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);}
+      l.addEventListener('touchstart',function(e){
+        if(e.touches.length===2){Z.d=dist(e.touches);Z.b=Z.s;}
+        else if(e.touches.length===1){Z.sx=e.touches[0].clientX-Z.x;Z.sy=e.touches[0].clientY-Z.y;
+          var n=Date.now();if(n-Z.lt<300&&e.target===i){lbSet(Z.s>1?1:2.5);}Z.lt=n;}
+      },{passive:true});
+      l.addEventListener('touchmove',function(e){
+        e.preventDefault();
+        if(e.touches.length===2){lbSet(Z.b*dist(e.touches)/Z.d);}
+        else if(Z.s>1){Z.x=e.touches[0].clientX-Z.sx;Z.y=e.touches[0].clientY-Z.sy;lbApply();}
+      },{passive:false});
+      l.addEventListener('wheel',function(e){e.preventDefault();lbSet(Z.s*(e.deltaY<0?1.15:0.87));},{passive:false});
+      i.addEventListener('dblclick',function(){lbSet(Z.s>1?1:2.5);});
+    }
+    lbInit();
 <\/script>
 </body>
 </html>`;
@@ -1137,9 +1156,28 @@
       return escapeHtml(str).replace(/'/g, '&#39;');
     }
 
-    function openLb(u){var l=document.getElementById('lb');l.querySelector('img').src=u;l.classList.remove('zoom');l.scrollTo(0,0);l.classList.add('show');}
+    var Z={s:1,x:0,y:0,d:0,b:1,sx:0,sy:0,lt:0};
+    function lbApply(){var i=document.querySelector('#lb img');i.style.transform='translate('+Z.x+'px,'+Z.y+'px) scale('+Z.s+')';}
+    function lbSet(s){Z.s=Math.min(6,Math.max(1,s));if(Z.s===1){Z.x=0;Z.y=0;}lbApply();}
+    function openLb(u){var l=document.getElementById('lb');l.querySelector('img').src=u;Z.x=0;Z.y=0;lbSet(1);l.classList.add('show');}
     function closeLb(){document.getElementById('lb').classList.remove('show');}
-    function zoomLb(e){e.stopPropagation();document.getElementById('lb').classList.toggle('zoom');}
+    function lbInit(){
+      var l=document.getElementById('lb'),i=l.querySelector('img');
+      function dist(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);}
+      l.addEventListener('touchstart',function(e){
+        if(e.touches.length===2){Z.d=dist(e.touches);Z.b=Z.s;}
+        else if(e.touches.length===1){Z.sx=e.touches[0].clientX-Z.x;Z.sy=e.touches[0].clientY-Z.y;
+          var n=Date.now();if(n-Z.lt<300&&e.target===i){lbSet(Z.s>1?1:2.5);}Z.lt=n;}
+      },{passive:true});
+      l.addEventListener('touchmove',function(e){
+        e.preventDefault();
+        if(e.touches.length===2){lbSet(Z.b*dist(e.touches)/Z.d);}
+        else if(Z.s>1){Z.x=e.touches[0].clientX-Z.sx;Z.y=e.touches[0].clientY-Z.sy;lbApply();}
+      },{passive:false});
+      l.addEventListener('wheel',function(e){e.preventDefault();lbSet(Z.s*(e.deltaY<0?1.15:0.87));},{passive:false});
+      i.addEventListener('dblclick',function(){lbSet(Z.s>1?1:2.5);});
+    }
+    lbInit();
 
     // ===================== INIT =====================
     load();
